@@ -76,7 +76,7 @@
     <div class="card">
       <div class="ico">📱</div>
       <div class="txt"><b>The app</b><small id="apk-info">Android 7 or newer</small></div>
-      <a class="btn off" id="apk" href="downloads/DonnieHoroscope-latest.apk" download>Coming soon</a>
+      <a class="btn off" id="apk" href="downloads/DonnieHoroscope-v24.apk" download>Coming soon</a>
     </div>
     <div class="card">
       <div class="ico">📖</div>
@@ -111,7 +111,7 @@
   <h2>Install the app</h2>
   <div class="box">
     <ol>
-      <li>Tap <b>Download</b> under <i>The app</i>. The file is <code>DonnieHoroscope-latest.apk</code>.</li>
+      <li>Tap <b>Download</b> under <i>The app</i>. The file is <code id="apk-name">DonnieHoroscope-v24.apk</code>.</li>
       <li>Open the downloaded file (from the notification or the <i>Files</i> app).</li>
       <li>Android may say it can't install apps from this source: tap <b>Settings</b>, turn on
         <b>Allow from this source</b> for your browser or file manager, and go back.</li>
@@ -167,6 +167,8 @@
   fetch('downloads/latest.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
     if (!j) return;
     var a = document.getElementById('apk');
+    var name = 'DonnieHoroscope-v' + j.version + '.apk';      // the file's name says its version
+    a.href = 'downloads/' + name; a.setAttribute('download', name); document.getElementById('apk-name').textContent = name;
     a.classList.remove('off'); a.textContent = 'Download';
     document.getElementById('apk-info').textContent = 'Version ' + j.version + ' · ' + (j.size / 1048576).toFixed(1) + ' MB · Android 7 or newer';
     document.getElementById('ver').textContent = j.version;
