@@ -42,5 +42,5 @@ in the web app only in your browser.
 
 ## Credits
 
-Calculations: ZodiacSigns V1.66 (12/03/92). Map data: [Natural Earth](https://www.naturalearthdata.com) (public domain).
+Calculations: ZodiacSigns V1.66 (12/03/92). Map data: [Natural Earth](https://www.naturalearthdata.com) (public domain). Places: [GeoNames](https://www.geonames.org) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), changed: populated places only.
 Astrological symbols: Noto Sans Symbols (SIL Open Font License).
