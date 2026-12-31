@@ -2,7 +2,7 @@
 // chart drawing come from the app's own engine compiled to JavaScript (donnie.js); charts are
 // kept in this browser (localStorage) and can be opened from and saved to files.
 'use strict';
-const APP_VERSION = 23;
+const APP_VERSION = 32;
 const D = window['astro_dos:web'].com.astrodos.zodiac.web.Donnie;   // the engine (donnie.js, a UMD module)
 
 // ------------------------------------------------------------ storage (this browser only)
@@ -403,7 +403,7 @@ function morePage(b) {
   b.append(title3('Donnie'));
   b.append(h('div', { class: 'card' }, h('div', {}, 'This app carries the name of Donnie, the family\'s much-loved dog. Here he is.'),
     h('img', { class: 'photo', src: 'img/donnie.jpg', alt: 'Donnie, a white long-haired dog, on the lap of a smiling woman', loading: 'lazy' })));
-  b.append(note('Calculations: ZodiacSigns V1.66 (12/03/92), reproduced exactly. Map: Natural Earth (public domain). ' +
+  b.append(note('Calculations: ZodiacSigns V1.66 (12/03/92), reproduced exactly. Map: Natural Earth (public domain). Places: GeoNames (CC BY 4.0). ' +
     'Symbols: Noto Sans Symbols (SIL Open Font License).'));
 }
 
@@ -429,8 +429,8 @@ function edit(hor) {
   const lat = field(base.lat, Object.assign({ placeholder: 'DD.MM' }, num));
   const elev = field(base.elevation, { inputmode: 'numeric', placeholder: 'metres (optional)', enterkeyhint: 'done' });
   const err = h('div', { class: 'err', 'aria-live': 'polite' });
-  const segTz = seg(['East +', 'West −'], dir.tzDir - 1, (k) => { dir.tzDir = k + 1; preview(); });
-  const segDst = seg(['None', '+1 hour', '+2 hours'], dir.dst - 1, (k) => { dir.dst = k + 1; preview(); });
+  const segTz = seg(['East +', 'West −'], dir.tzDir - 1, (k) => { dir.tzDir = k + 1; zone = null; preview(); });
+  const segDst = seg(['None', '+1 hour', '+2 hours'], dir.dst - 1, (k) => { dir.dst = k + 1; zone = null; preview(); });
   const segLon = seg(['East', 'West'], dir.lonDir - 1, (k) => { dir.lonDir = k + 1; preview(); });
   const segLat = seg(['North', 'South'], dir.latDir - 1, (k) => { dir.latDir = k + 1; preview(); });
   const fields = [name, place, date, time, tz, lon, lat, elev];
@@ -471,21 +471,35 @@ function edit(hor) {
     const now = new Date(), p2 = (n) => String(n).padStart(2, '0');
     date.value = `${p2(now.getMonth() + 1)}/${p2(now.getDate())}/${now.getFullYear()}`;
     time.value = `${p2(now.getHours())}.${p2(now.getMinutes())}`;
-    const z = localZone(now);
+    const z = localZone(now); zone = null;
     tz.value = String(Math.abs(z.hours)); dir.tzDir = z.hours < 0 ? 2 : 1; dir.dst = z.dst + 1;
     segTz.select(dir.tzDir - 1); segDst.select(dir.dst - 1);
     preview();
   }
-  function openMapHere() {
-    openMap(C, date.value, time.value, (p) => {
-      if (p.place) place.value = p.place;
-      lon.value = p.lonText; lat.value = p.latText; tz.value = p.tzText;
-      dir.lonDir = p.lonDir; dir.latDir = p.latDir; dir.tzDir = p.tzDir; dir.dst = p.dst;
-      segTz.select(dir.tzDir - 1); segDst.select(dir.dst - 1); segLon.select(dir.lonDir - 1); segLat.select(dir.latDir - 1);
-      preview();
-      if (!p.zone.exact) err.textContent = `Half-hour zone: ${p.zone.minutesOff > 0 ? 'add' : 'subtract'} ${Math.abs(p.zone.minutesOff)} ` +
-        'minutes to the birth time (.HOR stores whole hours).';
-    });
+  // the time zone of the place that was taken (summer time follows the date and time until it is set by hand), and the height filled in for it
+  let zone = null, height = null;
+  function hours(z) {
+    tz.value = z.tzText; dir.tzDir = z.tzDir; dir.dst = z.dst;
+    segTz.select(dir.tzDir - 1); segDst.select(dir.dst - 1);
+  }
+  function followDate() {
+    if (zone && Atlas.parseDate(date.value)) hours(Atlas.hours(Atlas.zone(zone, date.value, time.value)));
+  }
+  /** A place from Search place or from the map. */
+  function fill(p) {
+    if (p.place) place.value = p.place;
+    lon.value = p.lonText; lat.value = p.latText;
+    elev.value = Atlas.height(p, elev.value, height); height = p.elevation == null ? null : String(p.elevation);
+    dir.lonDir = p.lonDir; dir.latDir = p.latDir; segLon.select(dir.lonDir - 1); segLat.select(dir.latDir - 1);
+    zone = p.tz; hours(p);
+    preview();
+    if (!p.zone.exact) err.textContent = `Half-hour zone: ${p.zone.minutesOff > 0 ? 'add' : 'subtract'} ${Math.abs(p.zone.minutesOff)} ` +
+      `minutes ${p.zone.minutesOff > 0 ? 'to' : 'from'} the birth time (.HOR stores whole hours).`;
+  }
+  // before the fields' own preview: capture on the form (below)
+  function typed(e) {
+    if ([place, lon, lat, tz].includes(e.target)) zone = null;
+    else if (e.target === date || e.target === time) followDate();
   }
   /** The browser's own date or time picker for a field. */
   function picker(type, target) {
@@ -498,7 +512,7 @@ function edit(hor) {
       if (!inp.value) return;
       if (type === 'date') { const [y, m, d] = inp.value.split('-'); target.value = `${m}/${d}/${y}`; }
       else target.value = inp.value.replace(':', '.');
-      preview();
+      followDate(); preview();
     });
     inp.addEventListener('blur', () => setTimeout(() => inp.remove(), 500));
     try { inp.showPicker(); } catch (e) { inp.focus(); inp.click(); }
@@ -507,7 +521,9 @@ function edit(hor) {
   a.append(btn('Cancel', cancel, 'small'));
   const form = h('div', { class: 'form' },
     h('label', {}, 'Name'), name,
-    h('label', {}, 'Birthplace'), pair(place, btn('Map', openMapHere)),
+    h('label', {}, 'Birthplace'), place,
+    h('div', { class: 'row2', style: 'padding:8px 0 0' }, btn('Search place', () => openPlaceSearch(date.value, time.value, fill)),
+      btn('Map', () => openMap(C, date.value, time.value, fill))),
     h('label', {}, 'Date (month / day / year)'), pair(date, btn('Calendar', () => picker('date', date))),
     h('label', {}, 'Local time (hours . minutes)'), pair(time, btn('Clock', () => picker('time', time))),
     h('label', {}, 'Time zone (hours from Greenwich)'), pair(tz, segTz),
@@ -523,6 +539,7 @@ function edit(hor) {
     e.preventDefault();
     if (i === fields.length - 1) done(); else fields[i + 1].focus();
   }));
+  form.addEventListener('input', typed, true);
   main.append(form);
   drawChart();
   if (!hor) name.focus({ preventScroll: true });

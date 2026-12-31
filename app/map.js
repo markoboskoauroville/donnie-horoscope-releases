@@ -6,11 +6,12 @@ const Atlas = (() => {
   let loading = null;
   const atlas = { cities: [], folded: [], land: null, bounds: [] };
 
+  // letters that are not a plain letter with a mark (as in Atlas.kt)
+  const LETTERS = { 'đ': 'd', 'Đ': 'D', 'ð': 'd', 'Ð': 'D', 'ł': 'l', 'Ł': 'L', 'ø': 'o', 'Ø': 'O', 'æ': 'ae', 'Æ': 'Ae', 'œ': 'oe', 'Œ': 'Oe',
+    'ß': 'ss', 'þ': 'th', 'Þ': 'Th', 'ı': 'i', '’': "'", '‘': "'" };
+  const plain = (s) => s.normalize('NFD').replace(/\p{M}+/gu, '').replace(/[^\0-\x7f]/g, (c) => LETTERS[c] || c);
   /** Lower case without accents: "Ružica Đurić" is found by "ruzica" or "duric". */
-  function fold(s) {
-    return s.toLowerCase().replace(/đ/g, 'd').replace(/ł/g, 'l').replace(/ß/g, 'ss').replace(/ø/g, 'o').replace(/æ/g, 'ae')
-      .normalize('NFD').replace(/\p{M}+/gu, '');
-  }
+  const fold = (s) => plain(s).toLowerCase();
 
   function load() {
     if (loading) return loading;
@@ -47,11 +48,14 @@ const Atlas = (() => {
 
   function search(q, max = 40) {
     const f = fold(q.trim());
-    if (!f) return [];
+    return f ? find(atlas.cities, f, max, atlas.folded) : [];
+  }
+  /** Those of [all] with a name in [names] that starts with (then contains) [f], all folded; the order stays. */
+  function find(all, f, max, ...names) {
     const starts = [], contains = [];
-    for (let i = 0; i < atlas.folded.length; i++) {
-      const n = atlas.folded[i];
-      if (n.startsWith(f)) starts.push(atlas.cities[i]); else if (contains.length < max && n.includes(f)) contains.push(atlas.cities[i]);
+    for (let i = 0; i < all.length; i++) {
+      if (names.some(n => n[i].startsWith(f))) starts.push(all[i]);
+      else if (contains.length < max && names.some(n => n[i].includes(f))) contains.push(all[i]);
       if (starts.length >= max) break;
     }
     return starts.concat(contains).slice(0, max);
@@ -114,12 +118,25 @@ const Atlas = (() => {
   const dm = (v, pos, neg) => { const m = Math.round(Math.abs(v) * 60); return `${Math.floor(m / 60)}°${String(m % 60).padStart(2, '0')}' ${v < 0 ? neg : pos}`; };
   const dmHor = (v, w) => { const m = Math.round(Math.abs(v) * 60); return String(Math.floor(m / 60)).padStart(w, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
-  return { load, search, nearest, zone, dm, dmHor, atlas, parseDate, parseTime };
+  /** Place [c] (name, lat, lon, tz, elevation) for a birth at that date and time, in .HOR notation. */
+  function picked(c, date, time) {
+    const z = zone(c.tz, date, time);
+    // the .HOR file has the letters of Western Europe only
+    const place = c.name && /[^\0-\xff]/.test(c.name) ? plain(c.name) : c.name;
+    return { place, lat: c.lat, lon: c.lon, lonText: dmHor(c.lon, 3), latText: dmHor(c.lat, 2), lonDir: c.lon < 0 ? 2 : 1, latDir: c.lat < 0 ? 2 : 1,
+      ...hours(z), tz: c.tz, zone: z, elevation: c.elevation ?? null };
+  }
+  /** Time zone and summer time of [z] as the form has them. */
+  const hours = (z) => ({ tzText: String(Math.abs(z.hours)), tzDir: z.hours < 0 ? 2 : 1, dst: z.dst + 1 });
+  /** The form's Elevation: the height of place [p]; not known: what stands there [now], unless it was [filled] in for the place before. */
+  const height = (p, now, filled) => p.elevation != null ? String(p.elevation) : now === filled ? '' : now;
+
+  return { load, search, find, fold, nearest, zone, hours, picked, height, dm, dmHor, atlas, parseDate, parseTime };
 })();
 
 /**
  * The map overlay. [colors] from Donnie.colors(); [done] gets
- * { place, lat, lon, lonText, latText, lonDir, latDir, tzText, tzDir, dst, zone }.
+ * the place as Atlas.picked() gives it; its place is null for a bare point.
  */
 function openMap(colors, date, time, done) {
   const el = document.createElement('div');
@@ -203,11 +220,8 @@ function openMap(colors, date, time, done) {
   }
   use.onclick = () => {
     if (!sel) return;
-    const z = Atlas.zone(zoneCity().tz, date, time);
     close();
-    done({ place: selCity ? selCity.name : null, lat: sel.lat, lon: sel.lon,
-      lonText: Atlas.dmHor(sel.lon, 3), latText: Atlas.dmHor(sel.lat, 2), lonDir: sel.lon < 0 ? 2 : 1, latDir: sel.lat < 0 ? 2 : 1,
-      tzText: String(Math.abs(z.hours)), tzDir: z.hours < 0 ? 2 : 1, dst: z.dst + 1, zone: z });
+    done(Atlas.picked({ name: selCity ? selCity.name : null, lat: sel.lat, lon: sel.lon, tz: zoneCity().tz }, date, time));
   };
 
   input.oninput = () => {
