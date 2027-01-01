@@ -16,7 +16,7 @@ and the original DOS screens are kept as a *Classic* look in its honour. It is n
 | | |
 |---|---|
 | 🌐 **Web app** | [Open it in your browser](https://donniehoroscope.pages.dev/app/), on a phone or a computer, nothing to install. Same calculations as the app; your charts stay in your browser and can be opened from and saved to .HOR files and chart packs. |
-| 📱 **The app** | [DonnieHoroscope-v39.apk](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/downloads/DonnieHoroscope-v39.apk) (version 39): download it and open it on your Android phone (allow installing from this source when asked). Installing over an older version keeps your charts. |
+| 📱 **The app** | [DonnieHoroscope-v43.apk](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/downloads/DonnieHoroscope-v43.apk) (version 43): download it and open it on your Android phone (allow installing from this source when asked). Installing over an older version keeps your charts. |
 | 📖 **User manual (PDF)** | [donnie-horoscope-manual.pdf](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/donnie-horoscope-manual.pdf): the illustrated guide to every screen. |
 | 🗂️ **Silvana's Horoscopes Pack** | [Silvanas-Horoscopes-Pack.zip](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/packs/Silvanas-Horoscopes-Pack.zip): 49 charts. In the app open **Charts → Open chart pack (.zip)…** and pick the downloaded file (or open the .zip with Donnie Horoscope from your file manager). |
 
@@ -32,7 +32,7 @@ Inside the app, *More → Updates and manual → Open download page* brings you 
 * **Overview** with sidereal time, planetary weights (elements and modes), the six sensitive points and the Chaldean Lords.
 * **PDF export**: one A4 page with the wheel and all tables, to share or print.
 * **Charts saved as .HOR files**, the 1992 program's own format, so old files can be imported.
-* **Three looks**: Night, Day and Classic DOS (Classic in the Android app).
+* **Three views**: Modern (night or day), DOS and DOS HD, the DOS screens in smooth lines at full resolution (DOS views in the Android app).
 * **Web app**: the same app in the browser, with the engine compiled from the app's own code.
 
 ## Privacy
