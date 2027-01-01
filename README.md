@@ -16,7 +16,7 @@ and the original DOS screens are kept as a *Classic* look in its honour. It is n
 | | |
 |---|---|
 | 🌐 **Web app** | [Open it in your browser](https://donniehoroscope.pages.dev/app/), on a phone or a computer, nothing to install. Same calculations as the app; your charts stay in your browser and can be opened from and saved to .HOR files and chart packs. |
-| 📱 **The app** | [DonnieHoroscope-v53.apk](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/downloads/DonnieHoroscope-v53.apk) (version 53): download it and open it on your Android phone (allow installing from this source when asked). Installing over an older version keeps your charts. |
+| 📱 **The app** | [DonnieHoroscope-v54.apk](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/downloads/DonnieHoroscope-v54.apk) (version 54): download it and open it on your Android phone (allow installing from this source when asked). Installing over an older version keeps your charts. |
 | 📖 **User manual (PDF)** | [donnie-horoscope-manual.pdf](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/donnie-horoscope-manual.pdf): the illustrated guide to every screen. |
 | 🗂️ **Silvana's Horoscopes Pack** | [Silvanas-Horoscopes-Pack.zip](https://github.com/markoboskoauroville/donnie-horoscope-releases/raw/main/packs/Silvanas-Horoscopes-Pack.zip): 49 charts. In the app open **Charts → Open chart pack (.zip)…** and pick the downloaded file (or open the .zip with Donnie Horoscope from your file manager). |
 
